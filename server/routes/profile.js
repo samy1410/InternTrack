@@ -4,7 +4,6 @@ const Profile = require('../models/Profile')
 
 const router = express.Router()
 
-// Get student profile
 router.get('/', async (req, res) => {
   try {
     let profile = await Profile.findOne()
@@ -19,19 +18,28 @@ router.get('/', async (req, res) => {
   }
 })
 
-// Update student profile
 router.put('/', async (req, res) => {
   try {
-    const profile = await Profile.findOneAndUpdate(
-      {},
-      req.body,
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
-    )
+    let profile = await Profile.findOne();
 
-    res.json({ success: true, data: profile })
+    if (!profile) {
+      profile = new Profile();
+    }
+
+    Object.assign(profile, req.body);
+
+    await profile.save();
+
+    res.json({
+      success: true,
+      data: profile
+    });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message })
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
   }
-})
+});
 
-module.exports = router
+module.exports = router;

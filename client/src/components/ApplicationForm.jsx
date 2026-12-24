@@ -13,7 +13,16 @@ function ApplicationForm({ onClose, onSubmit, initialData, isEditing = false }) 
       ? initialData.applicationDate.split('T')[0]
       : new Date().toISOString().split('T')[0],
     applicationLink: initialData?.applicationLink || '',
-    status: initialData?.status || 'Applied',
+    status: initialData?.status || (() => {
+    try {
+        const savedSettings = JSON.parse(
+        localStorage.getItem('interntrack-settings')
+        )
+        return savedSettings?.defaultStatus || 'Applied'
+    } catch {
+        return 'Applied'
+    }
+    })(),    
     notes: initialData?.notes || '',
     interviewDate: initialData?.interviewDate
       ? initialData.interviewDate.split('T')[0]
